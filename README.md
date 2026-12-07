@@ -1,5 +1,7 @@
 # astrafy-thc-dbt
 
+[![dbt CI](https://github.com/GavinReid82/astrafy-thc-dbt/actions/workflows/ci.yml/badge.svg)](https://github.com/GavinReid82/astrafy-thc-dbt/actions/workflows/ci.yml)
+
 dbt project for Part 2 of the Astrafy take-home challenge. It transforms `bigquery-public-data.crypto_bitcoin_cash.transactions` into:
 
 1. **Staging:** the last three months of transactions.
