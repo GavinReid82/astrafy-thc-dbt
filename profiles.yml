@@ -1,0 +1,31 @@
+# Connection profiles. Kept in the repo because it holds no secrets:
+# authentication uses Application Default Credentials (method: oauth):
+#   - locally: `gcloud auth application-default login`
+#   - in GitHub Actions: the token from Workload Identity Federation (D-01)
+#
+# Targets decide where models are written (see macros/generate_schema_name.sql):
+#   dev, ci → ci_staging, ci_marts
+#   prod    → staging, marts      (only the deploy-on-merge workflow, D-04)
+
+astrafy_thc:
+  target: dev
+  outputs:
+    dev: &defaults
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT_ID', 'astrafy-thc-gr') }}"
+      schema: ci
+      location: US            # must match the source data (D-09)
+      threads: 4
+      job_execution_timeout_seconds: 600
+      job_retries: 1
+      # Cost guardrail: any single query that would bill more than this fails
+      # instead of running. Staging needs ~4-7 GB; a missing partition filter
+      # would try ~1 TB and be stopped here.
+      maximum_bytes_billed: 50000000000   # 50 GB
+    ci:
+      <<: *defaults
+      schema: ci
+    prod:
+      <<: *defaults
+      schema: prod            # ignored for models: prod writes to staging / marts

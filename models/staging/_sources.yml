@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: crypto_bitcoin_cash
+    description: >
+      Public Bitcoin Cash blockchain data maintained by Google. Located in US.
+      Note: the data stops in May 2024 (newest transaction 2024-05-13 23:57:05
+      UTC, checked 2026-12-07), so "the last three months" is measured from
+      the newest data, not from today (decision D-05).
+    database: bigquery-public-data
+    schema: crypto_bitcoin_cash
+    tables:
+      - name: transactions
+        description: >
+          One row per transaction. Partitioned by block_timestamp_month (DATE);
+          not clustered; ~1 TB. Inputs and outputs are nested repeated records.

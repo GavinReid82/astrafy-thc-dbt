@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: stg_crypto_bitcoin_cash__transactions
+    description: >
+      The last three months of bitcoin_cash transactions, measured back from
+      the newest transaction in the source (the source stops in May 2024).
+      One row per transaction, keeping only the columns the mart needs.
+      Window bounds come from the get_window_bounds macro; see decisions
+      D-05, D-13, D-14.
+    columns:
+      - name: transaction_hash
+        description: Transaction hash (source column `hash`).
+        data_tests:
+          - unique
+          - not_null
+      - name: block_timestamp
+        description: Timestamp (UTC) of the block containing the transaction.
+        data_tests:
+          - not_null
+      - name: block_timestamp_month
+        description: First day of the block's month; the source partition column.
+      - name: is_coinbase
+        description: True for block-reward (coinbase) transactions, which create new coins.
+      - name: inputs
+        description: Outputs spent by this transaction, reduced to (addresses, value in satoshis).
+      - name: outputs
+        description: Outputs created by this transaction, reduced to (addresses, value in satoshis).

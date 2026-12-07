@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: address_balances
+    description: >
+      One row per address: value received, value sent and the net balance
+      change over the staging window (last three months of data), excluding
+      every address that appears in a coinbase transaction in that window.
+      This answers the brief's "current balance" as the NET CHANGE over the
+      window, not the address's all-time on-chain balance, because a true
+      balance needs the full history (~147 GB per run). Values can be negative.
+      See decisions D-06, D-07, D-15.
+    columns:
+      - name: address
+        description: Bitcoin Cash address.
+        data_tests:
+          - unique
+          - not_null
+      - name: received_satoshis
+        description: Total value of outputs paid to the address in the window.
+      - name: sent_satoshis
+        description: Total value of earlier outputs the address spent in the window.
+      - name: net_balance_change_satoshis
+        description: received_satoshis - sent_satoshis. Negative when the address spent more than it received in the window.
+        data_tests:
+          - not_null
+      - name: net_balance_change_bch
+        description: net_balance_change_satoshis / 100,000,000.
+      - name: transaction_count
+        description: Distinct transactions involving the address in the window.
+      - name: window_start
+        description: Earliest block_timestamp in the staging window.
+      - name: window_end
+        description: Latest block_timestamp in the staging window.

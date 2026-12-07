@@ -1,0 +1,26 @@
+# dbt project for the Astrafy take-home challenge (Part 2).
+# Staging: last three months of bitcoin_cash transactions.
+# Marts:   per-address net balance change over that window.
+
+name: astrafy_thc
+version: "1.0.0"
+profile: astrafy_thc
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+vars:
+  # Optional: pin the end of the 3-month window for reproducible runs, e.g.
+  #   dbt run --vars '{window_end_timestamp: "2024-05-13 23:57:05"}'
+  # Left empty, it is looked up from the newest data at run time (D-05, D-13).
+  window_end_timestamp: null
+
+models:
+  astrafy_thc:
+    # The brief asks for materialized tables, not views.
+    +materialized: table
+    staging:
+      +schema: staging
+    marts:
+      +schema: marts
